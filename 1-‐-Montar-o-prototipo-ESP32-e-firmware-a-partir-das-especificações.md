@@ -69,6 +69,12 @@ int ldrGetValue() {
     
 }
 ```
+# Montagem
+Pinos - > LED 19 e LDR 4
+
+![montagem1](https://github.com/mikaelhayden/Hands-On-Linux/assets/46450292/ff3b6cd1-47fb-4032-abcb-c808ea3e323d)
+
+# Interação serial monitor
 
 ![Screenshot_20240610_200241](https://github.com/mikaelhayden/Hands-On-Linux/assets/46450292/2b1b4ef7-2090-4f42-ab04-0a2096d0caff)
 
