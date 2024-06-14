@@ -103,8 +103,6 @@ Pinos - > LED 19 e LDR 4
 
 ## [2 - Compilar e rodar o driver mínimo no notebook](https://github.com/mikaelhayden/Hands-On-Linux/wiki/2-%E2%80%90-Compilar-e-rodar-o-driver-m%C3%ADnimo-no-notebook)
 
-## [2.1.1 - Alterar Firmware para leitura da serial](https://github.com/mikaelhayden/Hands-On-Linux/wiki/2.1.1-Alterar-Firmware-para-leitura-da-serial)
-
 ## [2.1.2 - Alterar função usb_read_serial](https://github.com/mikaelhayden/Hands-On-Linux/wiki/2.1.2-Alterar-fun%C3%A7%C3%A3o-usb_read_serial)
 # Fazer o driver ler uma mensagem pela porta serial
 
