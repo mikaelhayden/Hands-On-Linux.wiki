@@ -1,30 +1,160 @@
 # Bem vindo ao Wiki do Hands-on de IOT !
 
 
-### [1 - Montar o prototipo ESP32 e firmware a partir das especificações](https://github.com/mikaelhayden/Hands-On-Linux/wiki/1-%E2%80%90-Montar-o-prototipo-ESP32-e-firmware-a-partir-das-especifica%C3%A7%C3%B5es)
+# [1 - Montar o prototipo ESP32 e firmware a partir das especificações](https://github.com/mikaelhayden/Hands-On-Linux/wiki/1-%E2%80%90-Montar-o-prototipo-ESP32-e-firmware-a-partir-das-especifica%C3%A7%C3%B5es)
 
 ![Screenshot_20240610_200241](https://github.com/mikaelhayden/Hands-On-Linux/assets/46450292/2b1b4ef7-2090-4f42-ab04-0a2096d0caff)
 ## Autores
 
 - [@LucasBatiista](https://github.com/LucasBatiista)
 
-### [2 - Compilar e rodar o driver mínimo no notebook](https://github.com/mikaelhayden/Hands-On-Linux/wiki/2-%E2%80%90-Compilar-e-rodar-o-driver-m%C3%ADnimo-no-notebook)
+## [2 - Compilar e rodar o driver mínimo no notebook](https://github.com/mikaelhayden/Hands-On-Linux/wiki/2-%E2%80%90-Compilar-e-rodar-o-driver-m%C3%ADnimo-no-notebook)
 
-### [2.1.1 - Alterar Firmware para leitura da serial](https://github.com/mikaelhayden/Hands-On-Linux/wiki/2.1.1-Alterar-Firmware-para-leitura-da-serial)
+## [2.1.1 - Alterar Firmware para leitura da serial](https://github.com/mikaelhayden/Hands-On-Linux/wiki/2.1.1-Alterar-Firmware-para-leitura-da-serial)
 
-### [2.1.2 - Alterar função usb_read_serial](https://github.com/mikaelhayden/Hands-On-Linux/wiki/2.1.2-Alterar-fun%C3%A7%C3%A3o-usb_read_serial)
+## [2.1.2 - Alterar função usb_read_serial](https://github.com/mikaelhayden/Hands-On-Linux/wiki/2.1.2-Alterar-fun%C3%A7%C3%A3o-usb_read_serial)
+# Fazer o driver ler uma mensagem pela porta serial
 
-### [2.2 - Escrever na Serial](https://github.com/mikaelhayden/Hands-On-Linux/wiki/2.2-Escrever-na-serial)
+Atualizar a variável `LDR_value` de forma correspondente com o valor atual do LDR no smartlamp. Printe a variável usando `printk`.
 
-### [2.3 ‐ Sysfs no driver](https://github.com/mikaelhayden/Hands-On-Linux/wiki/2.3%E2%80%90-Sysfs-no-driver)
+## Habilitar Modo Kernel do Linux
 
-### [3.1.1 - Integração ‐ Criar função usb_send_cmd](https://github.com/mikaelhayden/Hands-On-Linux/wiki/3.1.1-Integra%C3%A7%C3%A3o-%E2%80%90-Criar-fun%C3%A7%C3%A3o-usb_send_cmd)
+Para desativar a validação de assinatura de módulos do kernel Secure Boot, execute o seguinte comando:
 
-### [3.1.2 - Integração ‐ Sysfs](https://github.com/mikaelhayden/Hands-On-Linux/wiki/3.1.2-Integra%C3%A7%C3%A3o-%E2%80%90-Sysfs)
+```bash 
+    sudo mokutil --disable-validation
+```
 
-### [4.1 Adicionar DHT no protótipo e firmware](https://github.com/mikaelhayden/Hands-On-Linux/wiki/4.1-Adicionar-DHT-no-prot%C3%B3tipo-e-firmware)
+Será necessário inserir uma senha. Após a inserção da senha, reinicie o computador. Desativar a validação de assinatura de módulos do kernel pode aumentar o risco de execução de código malicioso, já que qualquer módulo poderá ser carregado sem verificação de integridade. Portanto, esta ação deve ser feita com cautela e apenas se necessário.
 
-### [4.2 Adicionar os comandos DHT no driver](https://github.com/mikaelhayden/Hands-On-Linux/wiki/4.2-Adicionar-os-comandos-DHT-no-driver)
+## Gerenciamento de Módulos Kernel
+
+Se você precisa impedir que certos módulos do kernel sejam carregados, você pode listá-los no arquivo `blacklist.conf`. Isso pode ser necessário para evitar conflitos de hardware, melhorar a segurança ou desativar funcionalidades não desejadas. Para isso, edite o `blacklist.conf`, executando o seguinte comando:
+
+```bash 
+    sudo -E -s nano /etc/modprobe.d/blacklist.conf
+```
+
+Em seguida, insira no arquivo:
+
+```bash 
+    blacklist cp210x
+```
+
+Salve o arquivo e feche.
+
+## Leitura e Escrita do Firmware pela IDE do Arduino com o Driver Padrão da ESP32
+
+Se você estiver utilizando o driver modificado, será necessário removê-lo e adicionar o driver padrão para que a IDE do Arduino reconheça a placa. Para isso, remova o driver modificado executando o comando:
+
+```bash 
+    sudo rmmod <nome_driver_modificado>
+```
+
+Em seguida, adicione o driver padrão `cp210x`:
+
+```bash
+    sudo modprobe cp210x
+```
+
+## Fazer o Driver Ler uma Mensagem pela Porta Serial
+
+Para testar o driver modificado, será necessário remover o driver padrão `cp210x`. Para isso, execute o seguinte comando:
+
+```bash
+    sudo rmmod cp210x
+```
+
+Feito isso, será necessário fazer o kernel reconhecer novamente o driver modificado. Para isso, execute os comandos abaixo:
+
+```bash
+    sudo insmod <driver_modificado>.ko
+```
+
+Pronto, agora seu driver modificado está pronto para uso novamente.
+
+Monitorar mensagens do kernel em tempo real pode ser crucial para a manutenção do sistema e a resolução de problemas. Isso permite que você reaja rapidamente a eventos críticos e obtenha insights detalhados sobre o comportamento do sistema. Para monitorar em tempo real os eventos do seu driver, execute o comando abaixo:
+
+```bash
+    sudo dmesg -w
+```
+
+Este guia cobre os passos necessários para configurar, testar e monitorar um driver modificado no Linux. Certifique-se de seguir cada passo com atenção para garantir a correta funcionalidade do seu sistema e dos seus dispositivos.
+## Saída Esperada no Terminal
+
+```javascript
+[ 9033.722156] SmartLamp: Dispositivo conectado ...
+[ 9038.479772] SmartLamp: Dados recebidos: R
+[ 9038.480520] SmartLamp: Dados recebidos: E
+[ 9038.481537] SmartLamp: Dados recebidos: S
+[ 9038.482589] SmartLamp: Dados recebidos:  
+[ 9038.483636] SmartLamp: Dados recebidos: G
+[ 9038.484666] SmartLamp: Dados recebidos: E
+[ 9038.485708] SmartLamp: Dados recebidos: T
+[ 9038.486889] SmartLamp: Dados recebidos: _
+[ 9038.487950] SmartLamp: Dados recebidos: L
+[ 9038.488930] SmartLamp: Dados recebidos: D
+[ 9038.489933] SmartLamp: Dados recebidos: R
+[ 9038.490951] SmartLamp: Dados recebidos:  
+[ 9038.491925] SmartLamp: Dados recebidos: 1
+[ 9038.492952] SmartLamp: Dados recebidos: 
+
+```
+Após 5 segundos, o dispositivo começa a enviar dados pela porta USB. O primeiro caractere recebido é "R", o segundo é "E" e assim por diante. Esses logs indicam que o dispositivo está enviando dados pela porta USB. 
+
+## Autores
+
+- [@byl21](https://github.com/byl21)
+
+# [2.2 - Escrever na Serial](https://github.com/mikaelhayden/Hands-On-Linux/wiki/2.2-Escrever-na-serial)
+
+***
+
+Durante a implementação da função **usb_write_serial()**, uma das principais dificuldades que encontrei foi o gerenciamento de memória no kernel. Trabalhar com alocação e desalocação de buffers usando kmalloc e kfree exige muita atenção para evitar vazamentos de memória e falhas que poderiam comprometer a estabilidade do sistema. Além disso, garantir que o tamanho do buffer _(usb_max_size)_ fosse adequado para armazenar os comandos formatados foi um desafio adicional. Erros nesse aspecto poderiam resultar em estouro de buffer, causando comportamentos inesperados ou falhas na comunicação com o dispositivo.
+
+Outro desafio significativo foi lidar com a formatação de strings e a comunicação USB propriamente dita. Utilizar snprintf para formatar corretamente os comandos e armazená-los em usb_out_buffer foi complicado, especialmente para garantir que a string fosse formatada corretamente sem ultrapassar os limites do buffer. Além disso, configurar e usar a função usb_bulk_msg para enviar os comandos pela porta serial foi complexo, exigindo uma compreensão detalhada dos parâmetros e do fluxo de comunicação. Tratar os códigos de erro retornados por usb_bulk_msg de forma adequada foi essencial para a depuração e para garantir a robustez do driver, permitindo que o sistema reagisse corretamente a qualquer problema na transmissão dos comandos.
+
+A função pode ser visualizada aqui:
+
+` 
+    static int usb_write_serial(const char *cmd, int param) {
+    int ret, actual_size;    
+    char resp_expected[MAX_RECV_LINE]; // Resposta esperada do comando  
+    
+    // Formata o comando na usb_out_buffer
+    snprintf(usb_out_buffer, usb_max_size, "%s %d", cmd, param);
+
+    // Grave o valor de usb_out_buffer com printk para debug
+    printk(KERN_INFO "SmartLamp: Enviando comando: %s\n", usb_out_buffer);
+
+    // Envie o comando pela porta Serial
+    ret = usb_bulk_msg(smartlamp_device, usb_sndbulkpipe(smartlamp_device, usb_out), usb_out_buffer, strlen(usb_out_buffer), &actual_size, 1000*HZ);
+    if (ret) {
+        printk(KERN_ERR "SmartLamp: Erro de codigo %d ao enviar comando!\n", ret);
+        return -1;
+    }
+
+    // Use essa variavel para fazer a integração com a função usb_read_serial
+    // resp_expected deve conter a resposta esperada do comando enviado e deve ser comparada com a resposta recebida
+    snprintf(resp_expected, MAX_RECV_LINE, "RES %s", cmd);
+
+    return 0; 
+}
+`
+
+## Autores
+
+- [@mikaelhayden](https://github.com/mikaelhayden) e [@DevAlissu](https://github.com/devalissu)
+
+# [2.3 ‐ Sysfs no driver](https://github.com/mikaelhayden/Hands-On-Linux/wiki/2.3%E2%80%90-Sysfs-no-driver)
+
+# [3.1.1 - Integração ‐ Criar função usb_send_cmd](https://github.com/mikaelhayden/Hands-On-Linux/wiki/3.1.1-Integra%C3%A7%C3%A3o-%E2%80%90-Criar-fun%C3%A7%C3%A3o-usb_send_cmd)
+
+# [3.1.2 - Integração ‐ Sysfs](https://github.com/mikaelhayden/Hands-On-Linux/wiki/3.1.2-Integra%C3%A7%C3%A3o-%E2%80%90-Sysfs)
+
+# [4.1 Adicionar DHT no protótipo e firmware](https://github.com/mikaelhayden/Hands-On-Linux/wiki/4.1-Adicionar-DHT-no-prot%C3%B3tipo-e-firmware)
+
+# [4.2 Adicionar os comandos DHT no driver](https://github.com/mikaelhayden/Hands-On-Linux/wiki/4.2-Adicionar-os-comandos-DHT-no-driver)
 
 # [6.1 ‐ Encontrar o codigo fonte que implementa o led do caps lock](https://github.com/mikaelhayden/Hands-On-Linux/wiki/6.1-%E2%80%90-Encontrar-o-codigo-fonte-que-implementa-o-led-do-caps-lock)
 
@@ -148,10 +278,6 @@ A função de probe, e ela foi usada como base para implementação do código d
 
 
 
-
-
-
-
 # [6.2 ‐ Implementar o configfs para o led do smartlamp](https://github.com/mikaelhayden/Hands-On-Linux/wiki/6.2-%E2%80%90-Implementar-o-configfs-para-o-led-do-smartlamp)
 
 
@@ -197,4 +323,11 @@ Todas as modificações podem ser vista [aqui](https://github.com/mikaelhayden/H
 
 ## Autores
 
-- [@joaodanil0](https://github.com/joaodanil0) e [@mikaelhayden](https://github.com/mikaelhayden)
+
+<img src="https://github.com/mateusPreste/Hands-On-Linux/assets/77999197/f49e107b-dce0-4774-858c-5953453f124b" width="120">
+
+[@joaodanil0](https://github.com/joaodanil0) 
+
+<img src="https://github.com/mateusPreste/Hands-On-Linux/assets/77999197/ad883132-2f85-41ee-a016-e65eb7aeb57f" width="120">
+
+[@mikaelhayden](https://github.com/mikaelhayden)
