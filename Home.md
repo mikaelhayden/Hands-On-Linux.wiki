@@ -2,11 +2,104 @@
 
 
 # [1 - Montar o prototipo ESP32 e firmware a partir das especificações](https://github.com/mikaelhayden/Hands-On-Linux/wiki/1-%E2%80%90-Montar-o-prototipo-ESP32-e-firmware-a-partir-das-especifica%C3%A7%C3%B5es)
+# Implementação
+
+Para implementação foi utilizado o código do último Hands-on - Linux Embarcado
+
+```C
+// Defina os pinos de LED e LDR
+// Defina uma variável com valor máximo do LDR (4000)
+// Defina uma variável para guardar o valor atual do LED (10)
+int ledPin = 19;
+int ledValue;
+
+int ldrPin = 4;
+// Faça testes no sensor ldr para encontrar o valor maximo e atribua a variável ldrMax
+int ldrMax = 4000;
+
+void setup() {
+    Serial.begin(9600);
+    pinMode(ledPin, OUTPUT);
+    pinMode(ldrPin, INPUT);
+    
+    Serial.printf("SmartLamp Initialized.\n");
+    Serial.setTimeout(10);
+    ledUpdate(10);
+    delay(2000);
+    processCommand(String("GET_LDR"));
+}
+// Função loop será executada infinitamente pelo ESP32
+void loop() {
+    //Obtenha os comandos enviados pela serial 
+    //e processe-os com a função processCommand
+    if (Serial.available() > 0) {
+      String str = Serial.readString();
+      str.trim();
+      processCommand(str);
+    }
+}
+void processCommand(String command) {
+    // compare o comando com os comandos possíveis e execute a ação correspondente      
+    if (command.equals(String("GET_LDR"))) {
+      Serial.printf("RES GET_LDR %d\n", ldrGetValue());
+    } else if (command.equals(String("GET_LED"))) {
+       Serial.printf("RES GET_LED %d\n", ledValue);
+    } else if (command.substring(0, 7).equals(String("SET_LED"))) {
+      int set_led_value = command.substring(7).toInt();  
+      if ( set_led_value >= 0 && set_led_value <=100) {
+        ledUpdate(set_led_value);
+        Serial.printf("RES SET_LED 1\n");
+      } else {
+        Serial.printf("RES SET_LED -1\n");
+      }
+    } else {
+      Serial.printf("ERR Unknown command.");
+    }
+}
+// Função para atualizar o valor do LED
+void ledUpdate(int value) {
+    // Valor deve convertar o valor recebido pelo comando SET_LED para 0 e 255
+    // Normalize o valor do LED antes de enviar para a porta correspondente
+    int led_value_norm = map(value, 0, 100, 0, 255);
+    ledValue = value;
+    analogWrite(ledPin, led_value_norm);
+}
+// Função para ler o valor do LDR
+int ldrGetValue() {
+    // Leia o sensor LDR e retorne o valor normalizado entre 0 e 100
+    // faça testes para encontrar o valor maximo do ldr (exemplo: aponte a lanterna do celular para o sensor)       
+    // Atribua o valor para a variável ldrMax e utilize esse valor para a normalização
+    return map(analogRead(ldrPin), 0, ldrMax, 0, 100);
+    
+}
+```
+# Montagem
+Pinos - > LED 19 e LDR 4
+
+![montagem1](https://github.com/mikaelhayden/Hands-On-Linux/assets/46450292/ff3b6cd1-47fb-4032-abcb-c808ea3e323d)
+
+# Interação serial monitor
 
 ![Screenshot_20240610_200241](https://github.com/mikaelhayden/Hands-On-Linux/assets/46450292/2b1b4ef7-2090-4f42-ab04-0a2096d0caff)
-## Autores
 
-- [@LucasBatiista](https://github.com/LucasBatiista)
+# Autores 
+
+
+<img src="https://github.com/mateusPreste/Hands-On-Linux/assets/77999197/2fc0abd5-7b83-4b14-b61b-9dd244597cdc" width="120">
+
+[@LucasBatiista](https://github.com/LucasBatiista) 
+
+<img src="https://github.com/mateusPreste/Hands-On-Linux/assets/77999197/f49e107b-dce0-4774-858c-5953453f124b" width="120" >
+
+[@joaodanil0](https://github.com/joaodanil0)
+
+<img src="https://github.com/mateusPreste/Hands-On-Linux/assets/77999197/a71fd744-e6d7-4917-a262-503625a80517" width="120" >
+
+[@byl21](https://github.com/byl21)
+
+<img src="https://github.com/mateusPreste/Hands-On-Linux/assets/77999197/70f5fa57-9fcd-4daf-8df2-fc78d21123b1" width="120" >
+
+[@DevAlissu](https://github.com/DevAlissu)
 
 ## [2 - Compilar e rodar o driver mínimo no notebook](https://github.com/mikaelhayden/Hands-On-Linux/wiki/2-%E2%80%90-Compilar-e-rodar-o-driver-m%C3%ADnimo-no-notebook)
 
@@ -148,6 +241,98 @@ A função pode ser visualizada aqui:
 
 # [2.3 ‐ Sysfs no driver](https://github.com/mikaelhayden/Hands-On-Linux/wiki/2.3%E2%80%90-Sysfs-no-driver)
 
+# Leitura dos Valores
+Após codificar a função (_attr_show_) que faz a leitura do led e o ldr podemos utilizar os seguintes comandos para checar o funcionamento do driver:
+
+- cat /sys/kernel/smartlamp/led
+- cat /sys/kernel/smartlamp/ldr
+
+O resultado pode ser visto na imagem abaixo.
+
+<img src="https://github.com/mikaelhayden/Hands-On-Linux/assets/32703267/813d8017-8af7-4b83-bfca-db21ce7aa347" width="600" >
+
+# Escrita dos Valores
+
+Para enviar os dados é utilizado a função _attr_store_, por ela podemos enviar os valores com os seguintes comandos:
+
+- echo 1 | sudo tee /sys/kernel/smartlamp/led
+- echo 1 | sudo tee /sys/kernel/smartlamp/ldr
+
+O resultado pode ser visto na imagem abaixo:
+
+<img src="https://github.com/mikaelhayden/Hands-On-Linux/assets/32703267/55666d04-2fbb-4f35-8200-6d2db6408531" width="600" >
+
+# A estrutura _kobj_attribute_
+
+Ela está definida em:
+
+- /usr/src/linux-headers-**[KERNEL_VERSION]**/include/linux/kobject.h
+
+E possui o seguinte conteúdo:
+
+```
+struct kobj_attribute {
+	struct attribute attr;
+	ssize_t (*show)(struct kobject *kobj, struct kobj_attribute *attr, char *buf);
+	ssize_t (*store)(struct kobject *kobj, struct kobj_attribute *attr, const char *buf, size_t count);
+};
+```
+
+e a estrutura _attribute_ possui esse conteúdo:
+```
+struct attribute {
+	const char		*name;
+	umode_t			mode;
+#ifdef CONFIG_DEBUG_LOCK_ALLOC
+	bool			ignore_lockdep:1;
+	struct lock_class_key	*key;
+	struct lock_class_key	skey;
+#endif
+};
+```
+
+A estrutura _kobj_attribute_ é a forma que o _userspace_ pode se comunicar com o _kernelspace_. Podemos observar que existem 2 assinaturas de funções:
+
+- ssize_t (*show) : Que é a responsável pela leitura, ou seja, recebe os dados do hardware (ou kernel) e envia para o userspace.
+- ssize_t (*store): Reponsável pela escrita, ou seja, envia os dados do userspace para o hardware (ou kernel).
+
+Esse tipo de assinatura é muito comum no kernel, pois o desenvolvedor pode colocar o nome de função que desejar (ou o kernel não precisa se preocupar com isso). Somente os parâmetros são definidos, pois transporta as informações que o kernel precisa para fazer o transporte das dos dados.
+
+## Utilizando a estrutura
+
+No código temos a seguinte implementação
+
+```
+struct kobj_attribute led_attribute = __ATTR(led, S_IRUGO | S_IWUSR, sysfs_show, sysfs_store);
+struct kobj_attribute ldr_attribute = __ATTR(ldr, S_IRUGO | S_IWUSR, sysfs_show, sysfs_store);
+```
+
+O ___ATTR_ é uma macro que inicializa a estrutura _kobj_attribute_. Essa macro possui os seguintes parâmetros:
+
+__ATTR(name, permission, show_ptr, store_ptr);
+
+ou seja:
+
+- name : Nome que deverá aparecer para o usuário. Nesse caso `/sys/kernel/smartlamp/**led**` ou `/sys/kernel/smartlamp/**ldr**`.
+- permission: Define quem terá acesso (dono, grupo, todos) e quais tipos de acesso (Leitura, escrita e executação).
+- show_ptr: Função que será utilizada para a leitura dos dados
+- store_ptr: Função que será utilizada para a escrita dos dados.
+
+> S_IRUGO -> Inteiro: 292 -> Binário: 100 100 100 [Todos Tem Permissão de Leitura] <br>
+> S_IWUSR -> Inteiro: 128 -> Binário: 010 000 000 [Dono  Tem Permissão de Escrita]
+
+# Responsáveis
+
+Código: João Danilo
+
+Sugestão: João Danilo. 
+> Adicionar a função **kobject_put(sys_obj)** quando o smarlamp é removido, para evitar conflito de nomes caso seja plugado novamente.
+
+
+
+
+
+
 # [3.1.1 - Integração ‐ Criar função usb_send_cmd](https://github.com/mikaelhayden/Hands-On-Linux/wiki/3.1.1-Integra%C3%A7%C3%A3o-%E2%80%90-Criar-fun%C3%A7%C3%A3o-usb_send_cmd)
 
 # [3.1.2 - Integração ‐ Sysfs](https://github.com/mikaelhayden/Hands-On-Linux/wiki/3.1.2-Integra%C3%A7%C3%A3o-%E2%80%90-Sysfs)
@@ -155,6 +340,39 @@ A função pode ser visualizada aqui:
 # [4.1 Adicionar DHT no protótipo e firmware](https://github.com/mikaelhayden/Hands-On-Linux/wiki/4.1-Adicionar-DHT-no-prot%C3%B3tipo-e-firmware)
 
 # [4.2 Adicionar os comandos DHT no driver](https://github.com/mikaelhayden/Hands-On-Linux/wiki/4.2-Adicionar-os-comandos-DHT-no-driver)
+# Introdução
+
+Para esta atividade foi solicitado que o driver deveria criar dois novos arquivos em sysfs contendo a leitura dos dois valores do sensor DHT22. Após a implementação o /sys/kernel/smartlamp/ ficou com quatro arquivos: led, ldr, temp e hum. 
+
+# Implementação
+
+Inicialmente foram declaradas duas novas variáveis temp_attribute e hum_attribute para criar os novos arquivos no sysfs. Em attribute foram adicionadas as novas variáveis que compõem o objeto. 
+
+```C
+static struct kobj_attribute  temp_attribute = __ATTR(temp, S_IRUGO | S_IWUSR, attr_show, attr_store);
+static struct kobj_attribute  hum_attribute = __ATTR(hum, S_IRUGO | S_IWUSR, attr_show, attr_store);
+static struct attribute      *attrs[]       = { &led_attribute.attr, &ldr_attribute.attr, &temp_attribute.attr, &hum_attribute.attr, NULL };
+```
+
+Em attr_show() foram adicionadas duas novas condições para que quando o arquivo dentro de sysfs for lido o comando seja enviado pela função usb_send_cmd().
+
+```C
+else if(strcmp(attr_name, "temp") == 0)
+{
+   value = usb_send_cmd("GET_TEMP", -9999);
+}
+else if(strcmp(attr_name, "hum") == 0)
+{
+   value = usb_send_cmd("GET_HUM", -9999);
+}
+```
+![Captura de tela de 2024-06-14 18-20-16](https://github.com/mikaelhayden/Hands-On-Linux/assets/46450292/fa39cb48-7b09-43f6-baee-a4d994e5ee8f)
+
+# Autor:
+
+<img src="https://github.com/mateusPreste/Hands-On-Linux/assets/77999197/2fc0abd5-7b83-4b14-b61b-9dd244597cdc" width="120" >
+
+[@LucasBatiista](https://github.com/LucasBatiista)
 
 # [6.1 ‐ Encontrar o codigo fonte que implementa o led do caps lock](https://github.com/mikaelhayden/Hands-On-Linux/wiki/6.1-%E2%80%90-Encontrar-o-codigo-fonte-que-implementa-o-led-do-caps-lock)
 
