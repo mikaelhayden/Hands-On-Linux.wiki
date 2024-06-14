@@ -330,12 +330,70 @@ Sugestão: João Danilo.
 
 
 
-
-# [3.1.1 - Integração ‐ Criar função usb_send_cmd](https://github.com/mikaelhayden/Hands-On-Linux/wiki/3.1.1-Integra%C3%A7%C3%A3o-%E2%80%90-Criar-fun%C3%A7%C3%A3o-usb_send_cmd)
-
-# [3.1.2 - Integração ‐ Sysfs](https://github.com/mikaelhayden/Hands-On-Linux/wiki/3.1.2-Integra%C3%A7%C3%A3o-%E2%80%90-Sysfs)
-
 # [4.1 Adicionar DHT no protótipo e firmware](https://github.com/mikaelhayden/Hands-On-Linux/wiki/4.1-Adicionar-DHT-no-prot%C3%B3tipo-e-firmware)
+# Introdução
+
+Para a implementação do sensor DHT no projeto foi utilizado como referência o [Lab 2-6](https://devtitans.icomp.ufam.edu.br/moodle/mod/assign/view.php?id=87). A leitura do sensor foi feita pela porta 21 do ESP32, outros dois jumpers foram utilizados para fornecer o VCC e GND ao sensor.
+
+![Montagem](https://github.com/mikaelhayden/Hands-On-Linux/assets/46450292/a27fbf85-68e5-45da-8b88-758ad3a50895)
+
+# Implementação do código no arquivo smartlamp.ino
+
+A implementação foi feita incluindo a lib "DHT.h" no código smartlamp.ino. A porta 21 foi definida para utilização posterior bem como o tipo do sensor DHT, no caso o DHT22. Por fim foi inicializado um objeto contendo a porta do sensor e seu tipo. 
+
+```C
+#include "DHT.h"
+#define DHT_PIN 21
+#define DHTTYPE DHT22
+DHT dht(DHT_PIN, DHTTYPE);
+```
+
+Na função setup() foi configurado o pino do sensor como INPUT e o objeto dht inicializado.
+
+```C
+pinMode(DHT_PIN, INPUT);
+dht.begin();
+```
+
+A leitura de temperatura e umidade foi implementada em duas funções separadas, cada uma utilizando as funções da lib dht. A temperatura esta na escala de graus celsius e a umidade em porcentagem.
+
+```C
+// Função para ler o valor de temperatura
+int GetTemperature() {
+    return dht.readTemperature();
+} 
+
+// Função para ler o valor de umidade
+int GetHumidity() {
+    return dht.readHumidity();
+} 
+```
+
+Por fim para obter os valores via serial foi implementado duas novas condições a função processCommand(String command), onde as strings GET_TEMP e GET_HUM quando enviadas devem retornar os valores obtidos em GetTemperature() e GetHumidity().
+
+```C
+else if (command.equals(String("GET_TEMP"))) {
+      Serial.print("RES GET_TEMP ");
+      Serial.print(GetTemperature());
+      Serial.print("\n");
+    } 
+else if (command.equals(String("GET_HUM"))) {
+      Serial.print("RES GET_HUM ");
+      Serial.print(GetHumidity());
+      Serial.print("\n");
+```
+
+# Interação via serial monitor
+
+Ao mandar os comandos GET_TEMP e GET_HUM foi possível retornar os valores desejados.
+
+![serial-monitor](https://github.com/mikaelhayden/Hands-On-Linux/assets/46450292/ceadd888-3497-4a15-b70b-594293c9a1e8)
+
+# Responsáveis
+
+[@LucasBatiista](https://github.com/LucasBatiista)
+ 
+
 
 # [4.2 Adicionar os comandos DHT no driver](https://github.com/mikaelhayden/Hands-On-Linux/wiki/4.2-Adicionar-os-comandos-DHT-no-driver)
 # Introdução
