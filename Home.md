@@ -487,7 +487,7 @@ else if(strcmp(attr_name, "hum") == 0)
 
 [@LucasBatiista](https://github.com/LucasBatiista)
 
-# [5 ‐ Finalização do repositório e Documentação](https://github.com/mikaelhayden/Hands-On-Linux/wiki/5-%E2%80%90-Finaliza%C3%A7%C3%A3o-do-reposit%C3%B3rio-e-Documenta%C3%A7%C3%A3o)\
+# [5 ‐ Finalização do repositório e Documentação](https://github.com/mikaelhayden/Hands-On-Linux/wiki/5-%E2%80%90-Finaliza%C3%A7%C3%A3o-do-reposit%C3%B3rio-e-Documenta%C3%A7%C3%A3o)
 
 # Autor : 
 
