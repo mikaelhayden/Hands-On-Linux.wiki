@@ -487,6 +487,14 @@ else if(strcmp(attr_name, "hum") == 0)
 
 [@LucasBatiista](https://github.com/LucasBatiista)
 
+# [5 ‐ Finalização do repositório e Documentação](https://github.com/mikaelhayden/Hands-On-Linux/wiki/5-%E2%80%90-Finaliza%C3%A7%C3%A3o-do-reposit%C3%B3rio-e-Documenta%C3%A7%C3%A3o)\
+
+# Autor : 
+
+<img src="https://github.com/mateusPreste/Hands-On-Linux/assets/77999197/70f5fa57-9fcd-4daf-8df2-fc78d21123b1" width="120" >
+
+[@DevAlissu](https://github.com/DevAlissu)
+
 # [6.1 ‐ Encontrar o codigo fonte que implementa o led do caps lock](https://github.com/mikaelhayden/Hands-On-Linux/wiki/6.1-%E2%80%90-Encontrar-o-codigo-fonte-que-implementa-o-led-do-caps-lock)
 
 
