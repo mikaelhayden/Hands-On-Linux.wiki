@@ -234,7 +234,10 @@ Após 5 segundos, o dispositivo começa a enviar dados pela porta USB. O primeir
 
 ## Autores
 
-- [@byl21](https://github.com/byl21)
+
+<img src="https://github.com/mateusPreste/Hands-On-Linux/assets/77999197/a71fd744-e6d7-4917-a262-503625a80517" width="120" >
+
+[@byl21](https://github.com/byl21)
 
 # [2.2 - Escrever na Serial](https://github.com/mikaelhayden/Hands-On-Linux/wiki/2.2-Escrever-na-serial)
 
@@ -274,7 +277,14 @@ A função pode ser visualizada aqui:
 
 ## Autores
 
-- [@mikaelhayden](https://github.com/mikaelhayden) e [@DevAlissu](https://github.com/devalissu)
+
+<img src="https://github.com/mateusPreste/Hands-On-Linux/assets/77999197/ad883132-2f85-41ee-a016-e65eb7aeb57f" width="120">
+
+[@mikaelhayden](https://github.com/mikaelhayden) 
+
+<img src="https://github.com/mateusPreste/Hands-On-Linux/assets/77999197/70f5fa57-9fcd-4daf-8df2-fc78d21123b1" width="120" >
+
+[@DevAlissu](https://github.com/DevAlissu)
 
 # [2.3 ‐ Sysfs no driver](https://github.com/mikaelhayden/Hands-On-Linux/wiki/2.3%E2%80%90-Sysfs-no-driver)
 
@@ -358,11 +368,19 @@ ou seja:
 > S_IRUGO -> Inteiro: 292 -> Binário: 100 100 100 [Todos Tem Permissão de Leitura] <br>
 > S_IWUSR -> Inteiro: 128 -> Binário: 010 000 000 [Dono  Tem Permissão de Escrita]
 
-# Responsáveis
+# Autor
 
-Código: João Danilo
+Código: 
 
-Sugestão: João Danilo. 
+<img src="https://github.com/mateusPreste/Hands-On-Linux/assets/77999197/f49e107b-dce0-4774-858c-5953453f124b" width="120">
+
+[@joaodanil0](https://github.com/joaodanil0) 
+
+Sugestão: 
+
+<img src="https://github.com/mateusPreste/Hands-On-Linux/assets/77999197/f49e107b-dce0-4774-858c-5953453f124b" width="120">
+
+[@joaodanil0](https://github.com/joaodanil0) 
 > Adicionar a função **kobject_put(sys_obj)** quando o smarlamp é removido, para evitar conflito de nomes caso seja plugado novamente.
 
 
